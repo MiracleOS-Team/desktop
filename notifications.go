@@ -211,7 +211,7 @@ func listenNotifications() *notificationDaemon.Daemon {
 		Capabilities: []string{"body", "actions", "actions-ions", "icon-static"},
 	})
 	if err := daemon.Start(); err != nil {
-		log.Fatalf("Failed to start notification daemon: %v", err)
+		log.Printf("Failed to start notification daemon: %v", err)
 	}
 
 	return daemon

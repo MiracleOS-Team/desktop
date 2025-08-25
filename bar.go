@@ -20,13 +20,11 @@
 package main
 
 import (
+	_ "embed"
 	"fmt"
-	"log"
 	"strconv"
 	"time"
 
-	"github.com/BurntSushi/xgb/xproto"
-	"github.com/BurntSushi/xgbutil"
 	"github.com/MiracleOS-Team/desktoplib/batteryHandler"
 	"github.com/MiracleOS-Team/desktoplib/foreignToplevel"
 	"github.com/MiracleOS-Team/desktoplib/networkManagerHandler"
@@ -37,6 +35,9 @@ import (
 	"github.com/gotk3/gotk3/glib"
 	"github.com/gotk3/gotk3/gtk"
 )
+
+//go:embed images/pp.png
+var ppData []byte
 
 func getDateInfo() (string, string) {
 	hours, minutes, _ := time.Now().Clock()
@@ -259,7 +260,10 @@ func createMainIcons() *gtk.Box {
 
 	desktopImage, _ := gtk.ImageNewFromIconName("preferences-system-windows-symbolic", gtk.ICON_SIZE_LARGE_TOOLBAR)
 	searchImage, _ := gtk.ImageNewFromIconName("system-search-symbolic", gtk.ICON_SIZE_LARGE_TOOLBAR)
-	customIcon, _ := gtk.ImageNewFromFile("images/pp.png")
+
+	ppPbuff, _ := gdk.PixbufNewFromBytesOnly(ppData)
+
+	customIcon, _ := gtk.ImageNewFromPixbuf(ppPbuff)
 	customButton, _ := gtk.ButtonNew()
 	customButton.Add(customIcon)
 
@@ -335,27 +339,6 @@ func createBar(nDaemon *notificationDaemon.Daemon) *gtk.Window {
 		box.ShowAll()
 		// Return true to keep the timeout active.
 		return true
-	})
-
-	glib.TimeoutAdd(100, func() bool {
-		gdkwin, _ := win.GetWindow()
-		if gdkwin == nil {
-			return true
-		}
-		_, height := win.GetSize()
-		xid := uint32(gdkwin.GetXID())
-
-		// Setup X connection
-		X, err := xgbutil.NewConn()
-		if err != nil {
-			log.Fatal(err)
-		}
-
-		screen, _ := gdk.ScreenGetDefault()
-		rw, _ := screen.GetRootWindow()
-		setStrutPartial(X, xproto.Window(xid), uint(height), uint(rw.WindowGetWidth()))
-		win.Move((sc_width-width)/2, sc_height-height)
-		return false
 	})
 
 	win.Add(box)
