@@ -24,6 +24,7 @@ import (
 	"log"
 	"os"
 
+	"github.com/MiracleOS-Team/libxdg-go/desktopFiles"
 	"github.com/gotk3/gotk3/gdk"
 	"github.com/gotk3/gotk3/gtk"
 )
@@ -38,11 +39,10 @@ func loadCSS() {
 
 	err := provider.LoadFromData(cssData)
 	if err != nil {
-		err = provider.LoadFromPath("/opt/miracleos-software/desktop/desktop.css")
-		if err != nil {
-			log.Println("Failed to load CSS into GTK:", err)
-			return
-		}
+
+		log.Println("Failed to load CSS into GTK:", err)
+		return
+
 	}
 
 	display, err := gdk.DisplayGetDefault()
@@ -96,10 +96,9 @@ func main() {
 	gtk.Init(&os.Args)
 	loadCSS()
 
-	daemon := listenNotifications()
-	defer daemon.Stop()
+	apps1, _ := desktopFiles.ListAllApplications()
 
-	bar := createBar(daemon)
+	bar := createBar(apps1)
 	bar.ShowAll()
 
 	gtk.Main()

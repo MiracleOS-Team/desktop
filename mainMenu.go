@@ -67,12 +67,10 @@ func createAppGroup(apps []desktopFiles.DesktopFile) *gtk.Box {
 	return group
 }
 
-func createAppList() *gtk.ScrolledWindow {
+func createAppList(apps1 []desktopFiles.DesktopFile) *gtk.ScrolledWindow {
 	scroll, _ := gtk.ScrolledWindowNew(nil, nil)
 	scroll.SetPolicy(gtk.POLICY_AUTOMATIC, gtk.POLICY_AUTOMATIC)
 	vbox, _ := gtk.BoxNew(gtk.ORIENTATION_VERTICAL, 5)
-
-	apps1, _ := desktopFiles.ListAllApplications()
 
 	apps := []desktopFiles.DesktopFile{}
 
@@ -185,7 +183,7 @@ func createPowerButtons() *gtk.Box {
 	return powerBox
 }
 
-func createMainMenu() *gtk.Window {
+func createMainMenu(apps []desktopFiles.DesktopFile) *gtk.Window {
 	win, _ := gtk.WindowNew(gtk.WINDOW_TOPLEVEL)
 	win.SetTitle("Main Menu")
 
@@ -225,7 +223,7 @@ func createMainMenu() *gtk.Window {
 
 	contentBox, _ := gtk.BoxNew(gtk.ORIENTATION_HORIZONTAL, 10)
 
-	appList := createAppList()
+	appList := createAppList(apps)
 	sc, _ = appList.GetStyleContext()
 	sc.AddClass("mm_tab")
 

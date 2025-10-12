@@ -22,14 +22,13 @@ package main
 import (
 	_ "embed"
 	"fmt"
-	"strconv"
 	"time"
 
 	"github.com/MiracleOS-Team/desktoplib/batteryHandler"
 	"github.com/MiracleOS-Team/desktoplib/foreignToplevel"
 	"github.com/MiracleOS-Team/desktoplib/networkManagerHandler"
 	"github.com/MiracleOS-Team/desktoplib/volumeHandler"
-	"github.com/MiracleOS-Team/libxdg-go/notificationDaemon"
+	"github.com/MiracleOS-Team/libxdg-go/desktopFiles"
 	"github.com/dlasky/gotk3-layershell/layershell"
 	"github.com/gotk3/gotk3/gdk"
 	"github.com/gotk3/gotk3/glib"
@@ -56,7 +55,7 @@ func getDateInfo() (string, string) {
 	return curDayCal, curTimeInString
 }
 
-func createSidestuff(nDaemon *notificationDaemon.Daemon) *gtk.Box {
+func createSidestuff() *gtk.Box {
 	sideBox, _ := gtk.BoxNew(gtk.ORIENTATION_HORIZONTAL, 0)
 	sideBox.SetHAlign(gtk.ALIGN_END)
 	sc, _ := sideBox.GetStyleContext()
@@ -165,17 +164,17 @@ func createSidestuff(nDaemon *notificationDaemon.Daemon) *gtk.Box {
 	sc, _ = notificationBox.GetStyleContext()
 	sc.AddClass("notification-bell-wrapper")
 
-	notificationBar := createNotificationBar(nDaemon)
-	notificationButton.Connect("clicked", func() {
-		if notificationBar.IsVisible() {
-			notificationBar.Hide()
-		} else {
-			if len(nDaemon.Notifications) != 0 {
-				notificationBar.ShowAll()
-			}
+	// notificationBar := createNotificationBar(nDaemon)
+	// notificationButton.Connect("clicked", func() {
+	// 	if notificationBar.IsVisible() {
+	// 		notificationBar.Hide()
+	// 	} else {
+	// 		if len(nDaemon.Notifications) != 0 {
+	// 			notificationBar.ShowAll()
+	// 		}
 
-		}
-	})
+	// 	}
+	// })
 
 	ntStack, _ := gtk.StackNew()
 
@@ -183,30 +182,30 @@ func createSidestuff(nDaemon *notificationDaemon.Daemon) *gtk.Box {
 	sc, _ = notificationImage.GetStyleContext()
 	sc.AddClass("notification-bell")
 
-	notificationText, _ := gtk.LabelNew(strconv.Itoa(len(nDaemon.Notifications)))
-	sc, _ = notificationText.GetStyleContext()
-	sc.AddClass("h2")
+	// notificationText, _ := gtk.LabelNew(strconv.Itoa(len(nDaemon.Notifications)))
+	// sc, _ = notificationText.GetStyleContext()
+	// sc.AddClass("h2")
 
 	ntStack.Add(notificationImage)
-	ntStack.Add(notificationText)
+	// ntStack.Add(notificationText)
 
 	notificationBox.PackStart(ntStack, false, false, 0)
 	notificationButton.Add(notificationBox)
 
-	glib.TimeoutAdd(uint(100), func() bool {
-		// Get new date/time info.
-		notificationText.SetText(strconv.Itoa(len(nDaemon.Notifications)))
-		if len(nDaemon.Notifications) == 0 {
-			ntStack.SetVisibleChild(notificationImage)
-			ntStack.SetTransitionType(gtk.STACK_TRANSITION_TYPE_SLIDE_LEFT)
-		} else {
-			ntStack.SetVisibleChild(notificationText)
-			ntStack.SetTransitionType(gtk.STACK_TRANSITION_TYPE_SLIDE_RIGHT)
-		}
+	// glib.TimeoutAdd(uint(100), func() bool {
+	// 	// Get new date/time info.
+	// 	notificationText.SetText(strconv.Itoa(len(nDaemon.Notifications)))
+	// 	if len(nDaemon.Notifications) == 0 {
+	// 		ntStack.SetVisibleChild(notificationImage)
+	// 		ntStack.SetTransitionType(gtk.STACK_TRANSITION_TYPE_SLIDE_LEFT)
+	// 	} else {
+	// 		ntStack.SetVisibleChild(notificationText)
+	// 		ntStack.SetTransitionType(gtk.STACK_TRANSITION_TYPE_SLIDE_RIGHT)
+	// 	}
 
-		// Return true to keep the timeout active.
-		return true
-	})
+	// 	// Return true to keep the timeout active.
+	// 	return true
+	// })
 
 	sideBox.PackStart(otherIcons, false, false, 0)
 	sideBox.PackStart(statusBox, false, false, 0)
@@ -217,7 +216,7 @@ func createSidestuff(nDaemon *notificationDaemon.Daemon) *gtk.Box {
 	return sideBox
 }
 
-func createWorkspaces() *gtk.Box {
+func createWorkspaces(apps []desktopFiles.DesktopFile) *gtk.Box {
 	box, _ := gtk.BoxNew(gtk.ORIENTATION_HORIZONTAL, 10)
 	box.SetHAlign(gtk.ALIGN_START)
 	sc, _ := box.GetStyleContext()
@@ -234,7 +233,7 @@ func createWorkspaces() *gtk.Box {
 		sc, _ := imgButton.GetStyleContext()
 		sc.AddClass("app")
 
-		pathn, err := foreignToplevel.GetIconFromToplevel(k, 16, 1)
+		pathn, err := foreignToplevel.GetIconFromToplevel(k, 16, 1, apps)
 		if err == nil {
 
 			pixb, _ := gdk.PixbufNewFromFile(pathn)
@@ -254,7 +253,7 @@ func createWorkspaces() *gtk.Box {
 	return box
 }
 
-func createMainIcons() *gtk.Box {
+func createMainIcons(apps []desktopFiles.DesktopFile) *gtk.Box {
 	box, _ := gtk.BoxNew(gtk.ORIENTATION_HORIZONTAL, 10)
 	box.SetHAlign(gtk.ALIGN_CENTER)
 
@@ -267,7 +266,7 @@ func createMainIcons() *gtk.Box {
 	customButton, _ := gtk.ButtonNew()
 	customButton.Add(customIcon)
 
-	mm := createMainMenu()
+	mm := createMainMenu(apps)
 
 	customButton.Connect("clicked", func() {
 		if mm.IsVisible() {
@@ -285,7 +284,7 @@ func createMainIcons() *gtk.Box {
 	return box
 }
 
-func createBar(nDaemon *notificationDaemon.Daemon) *gtk.Window {
+func createBar(apps []desktopFiles.DesktopFile) *gtk.Window {
 	win, _ := gtk.WindowNew(gtk.WINDOW_TOPLEVEL)
 	win.SetTitle("Main Bar")
 	win.SetDecorated(false)
@@ -325,15 +324,15 @@ func createBar(nDaemon *notificationDaemon.Daemon) *gtk.Window {
 	box, _ := gtk.BoxNew(gtk.ORIENTATION_HORIZONTAL, 10)
 	sc, _ := box.GetStyleContext()
 	sc.AddClass("bar")
-	box.PackStart(createWorkspaces(), false, false, 0)
-	box.SetCenterWidget(createMainIcons())
-	box.PackEnd(createSidestuff(nDaemon), false, false, 0)
+	box.PackStart(createWorkspaces(apps), false, false, 0)
+	box.SetCenterWidget(createMainIcons(apps))
+	box.PackEnd(createSidestuff(), false, false, 0)
 
 	glib.TimeoutAdd(uint(500), func() bool {
 		chil := box.GetChildren()
 		chil.NthData(uint(0)).(*gtk.Widget).Destroy()
 
-		wspaces := createWorkspaces()
+		wspaces := createWorkspaces(apps)
 		box.PackStart(wspaces, false, false, 0)
 
 		box.ShowAll()
